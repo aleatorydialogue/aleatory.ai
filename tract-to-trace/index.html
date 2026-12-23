@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070d14">
-  <title>Tract to Trace · SSEP, TcMEP and BAER</title>
-  <meta name="description" content="Explore neuromonitoring with animated neural pathways and interactive SSEP, TcMEP and BAER waveforms.">
+  <title>Tract to Trace · Neuromonitoring and brain mapping</title>
+  <meta name="description" content="Explore SSEP, TcMEP and BAER waveforms and follow a brain mapping case from cortical phase reversal to subcortical stimulation.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script defer src="atlas.js"></script>
   <script defer src="plates.js?v=2"></script>
   <script defer src="motor.js?v=2"></script>
   <script defer src="auditory.js?v=3"></script>
-  <script defer src="viewer.js?v=4"></script>
+  <script defer src="mapping.js?v=5"></script>
+  <script defer src="viewer.js?v=5"></script>
 </head>
 <body>
 <div id="app">
@@ -32,6 +33,7 @@
         <option value="ssep">SSEP</option>
         <option value="tcmep">TcMEP</option>
         <option value="baer">BAER</option>
+        <option value="mapping">Brain mapping</option>
       </select>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </label>
@@ -40,6 +42,7 @@
       <button data-mode="anatomy" aria-pressed="true"><span data-icon="layers"></span>Anatomy</button>
       <button data-mode="monitor" aria-pressed="false"><span data-icon="wave"></span><span id="monitor-name" class="long">SSEP </span>Monitor</button>
     </nav>
+    <div id="case-mode" hidden><span data-icon="wave"></span>Simulated case</div>
     <div class="utility">
       <button id="sources" aria-label="Sources" title="Sources and model notes"><span data-icon="book"></span><span class="long">Sources</span></button>
       <span class="divider"></span>

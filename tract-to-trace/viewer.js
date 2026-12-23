@@ -23,7 +23,7 @@ $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const view=$('#viewer'),scene=$('#scene'),links=$('#connectors'),notes=$('#callouts'),rail=$('#chapters'),dialog=$('#reader');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-const state={motor:false,auditory:false,leftEar:false,blocked:false,foot:false,monitor:false,index:0,list:[],labels:true,playing:false,elapsed:0,completed:false};
+const state={motor:false,auditory:false,mapping:false,leftEar:false,blocked:false,foot:false,monitor:false,index:0,list:[],labels:true,playing:false,elapsed:0,completed:false};
 let inks=sensoryInks,motorFx;
 let seed=11;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -46,6 +46,12 @@ function dimensions(){
   baseX=(stacked?.50:.46)*w-unit*cx;
   baseY=top+(hero?height*.022:height*.5-unit*cy);
   if(plate.key==='foot')baseY+=width*.046;
+  if(state.mapping){
+    const header=stacked?46:Math.min(56,h*.092),footer=stacked?0:Math.min(55,h*.096);
+    unit=Math.min(w*.98/900,(h-header-footer)/650);
+    baseX=(w-unit*900)/2;
+    baseY=header+(h-header-footer-unit*650)/2;
+  }
   for(const m of markers){
     let left=m.side<0;
     m.tx=small ? (left?.235:.765)*w : (left?.199:.731)*w;
@@ -166,6 +172,7 @@ function makePlate(p){
   return el;
 }
 function animateSignal(t){
+  if(state.mapping){mappingCase.animate(t);return}
   let phase=t%1;
   if(state.motor)animateMotor(phase);
   if(plate.key==='cochlea'){
@@ -204,8 +211,8 @@ let waves=[];
 function setPlate(key,transition){
   const old=active,oldPlate=plate;
   const oldCam={...camera},oldUnit=unit,ox=baseX,oy=baseY;
-  plate=state.auditory?auditoryPlate(key,state.leftEar):state.motor?motorPlate(key,state.foot,state.monitor,state.monitor&&state.blocked):plateData(key,state.foot,state.monitor);
-  active=makePlate(plate);
+  plate=state.mapping?mappingCase.plate():state.auditory?auditoryPlate(key,state.leftEar):state.motor?motorPlate(key,state.foot,state.monitor,state.monitor&&state.blocked):plateData(key,state.foot,state.monitor);
+  active=state.mapping?mappingCase.draw():makePlate(plate);
   scene.append(active);
   const paths=active.querySelectorAll('.route'),times=plate.times||(key==='overview'?[0,.51,.77,1]:key==='thalamus'?[0,.32,1]:key==='synapse'?[0,.49]:[0,1]);
   orbs=Array.from(active.querySelectorAll('.orb'),(group,i)=>{
@@ -223,6 +230,11 @@ function setPlate(key,transition){
   for(const child of Array.from(scene.children))if(child!==old&&child!==active)child.remove();
   if(!old)return;
   old.getAnimations().forEach(a=>a.cancel());
+  if(state.mapping||oldPlate.key==='mapping'){
+    old.remove();
+    if(transition&&!reduce.matches&&oldPlate.key!==plate.key)active.animate([{opacity:.1},{opacity:1}],{duration:460});
+    return
+  }
   if(!transition||reduce.matches||oldPlate.key===key){old.remove();return}
   if(oldPlate.stemView&&plate.stemView){
     const timing={duration:820,fill:'both',easing:'cubic-bezier(.24,.59,.24,1)'};
@@ -251,7 +263,7 @@ function setPlate(key,transition){
 function constrain(c){
   const side=plate.N*unit*c.z;
   c.x=clamp(c.x,-baseX*c.z-side+w*.25,w*.72-baseX*c.z);
-  c.y=clamp(c.y,-baseY*c.z-side+h*.25,h*.75-baseY*c.z);
+  c.y=clamp(c.y,-baseY*c.z-(plate.height||plate.N)*unit*c.z+h*.25,h*.75-baseY*c.z);
 }
 function zoomAt(x,y,z){
   const next=clamp(z,.60,6);
@@ -345,14 +357,14 @@ function buildTraces(){
   $$('.channel').forEach(btn=>btn.onclick=()=>choose(+btn.dataset.peak));
 }
 function buildRail(){
-  rail.innerHTML=state.list.map(([name,key],i)=>'<button class="chapter" data-index="'+i+'" aria-label="'+(i?i+'. ':'')+name+'"><span class="thumb">'+picture(key)+'</span><span>'+name+'</span></button>').join('');
+  rail.innerHTML=state.list.map(([name,key],i)=>'<button class="chapter" data-index="'+i+'" aria-label="'+(state.mapping?(i+1)+'. ':i?i+'. ':'')+name+'"><span class="thumb">'+(state.mapping?mappingCase.thumb(i):picture(key))+'</span><span>'+name+'</span></button>').join('');
   if(state.auditory)$$('.chapter .thumb').forEach((node,i)=>auditoryThumbnail(node,state.list[i][1],state.leftEar));
   $$('.chapter').forEach(btn=>btn.onclick=()=>choose(+btn.dataset.index));
 }
 function updatePlay(){
   const {playing,elapsed,index,completed,monitor}=state;
   $('#play').classList.toggle('playing',playing);
-  const label=playing?'Pause':completed?'Replay':elapsed>0?'Resume':monitor?'Play sequence':index?'Play from here':'Play pathway';
+  const label=playing?'Pause':completed?'Replay':elapsed>0?'Resume':state.mapping&&mappingCase.manual?'Replay approach':state.mapping&&!index?'Play case':monitor?'Play sequence':index?'Play from here':'Play pathway';
   $('#play-text').textContent=label;
   $('#play-icon').innerHTML=icon(playing?'pause':completed?'replay':'play');
   $('#play').setAttribute('aria-label',label);
@@ -363,6 +375,7 @@ function show(i,transition=true){
   $('#category').textContent=state.auditory&&state.monitor?cat.toUpperCase().replace(/ MS$/,' ms'):cat;
   $('#title').innerHTML=title;
   $('#description').textContent=desc;
+  if(state.mapping)mappingCase.panel(i);
   if(transition&&!reduce.matches)$('.copy').animate([{opacity:.12,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:420});
   $('#prev').disabled=i===0;
   $('#next').disabled=i===state.list.length-1;
@@ -384,12 +397,16 @@ function show(i,transition=true){
   });
   if(state.auditory&&state.monitor)highlightPeak(i,reduce.matches);
   setPlate(key,transition);updatePlay();
-  $('#app').classList.toggle('overview',i===0&&!state.monitor);
+  $('#app').classList.toggle('overview',i===0&&!state.monitor&&!state.mapping);
 }
 function setup(first=false){
-  const {motor,auditory,monitor,foot,leftEar}=state;
-  const modality=auditory?'BAER':motor?'TcMEP':'SSEP';
-  state.list=auditory?auditoryLessons(leftEar,monitor):motor?motorLessons(foot,monitor,state.blocked):monitor?monitoring(foot):anatomy(foot);
+  const {motor,auditory,monitor,foot,leftEar,mapping}=state;
+  const modality=mapping?'Mapping':auditory?'BAER':motor?'TcMEP':'SSEP';
+  state.list=mapping?mappingCase.lessons:auditory?auditoryLessons(leftEar,monitor):motor?motorLessons(foot,monitor,state.blocked):monitor?monitoring(foot):anatomy(foot);
+  $('#app').classList.toggle('mapping',mapping);
+  $('.mode').hidden=mapping;
+  $('.limbs').hidden=mapping;
+  $('#case-mode').hidden=!mapping;
   inks=auditory?auditoryInks:motor?motorInks:sensoryInks;
   $('#app').classList.toggle('motor',motor);
   $('#app').classList.toggle('auditory',auditory);
@@ -397,12 +414,12 @@ function setup(first=false){
   $('#monitor-name').textContent=modality+' ';
   $('#lower-limb').textContent=motor?'Right leg':'Right foot';
   $('.limbs').setAttribute('aria-label',auditory?'Stimulated ear':motor?'Target muscle region':'Sensory input');
-  document.title=modality+' · '+(auditory?'Auditory pathway':motor?'Corticospinal tract':'DCML pathway')+' · '+$('.brand span').textContent;
+  document.title=(mapping?'Brain mapping · Resection case':modality+' · '+(auditory?'Auditory pathway':motor?'Corticospinal tract':'DCML pathway'))+' · '+$('.brand span').textContent;
   const legend=auditory?['Periphery','Lower brainstem','Upper brainstem']:motor?['Corticospinal','Motor axon','Muscle']:['1st order','2nd order','3rd order'];
   $('#legend').innerHTML=legend.map(name=>'<span><i></i>'+name+'</span>').join('');
   $('#legend').setAttribute('aria-label',auditory?'Auditory pathway':motor?'Motor pathway':'Neuron order');
-  $('#app').classList.toggle('monitor',state.monitor);
-  $('#legend').hidden=state.monitor;
+  $('#app').classList.toggle('monitor',monitor||mapping);
+  $('#legend').hidden=monitor||mapping;
   $$('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',state.monitor===(el.dataset.mode==='monitor')));
   $$('[data-limb]').forEach(el=>{el.hidden=auditory;el.setAttribute('aria-pressed',foot===(el.dataset.limb==='foot'))});
   $$('[data-ear]').forEach(el=>{el.hidden=!auditory;el.setAttribute('aria-pressed',leftEar===(el.dataset.ear==='left'))});
@@ -415,21 +432,23 @@ function choose(i){
 }
 function togglePlay(){
   if(state.playing)return stop();
-  if(state.completed||(state.index===0&&!state.monitor))show(state.monitor?0:1);
+  if(state.mapping&&mappingCase.manual)show(3);
+  if(state.completed||(state.index===0&&!state.monitor&&!state.mapping))show(state.monitor||state.mapping?0:1);
   state.playing=true;updatePlay();
 }
 function readRoute(){
   const route=/^#(ssep|tcmep|baer)(-monitor)?$/.exec(location.hash.toLowerCase());
-  return {motor:route?.[1]==='tcmep',auditory:route?.[1]==='baer',monitor:!!route?.[2]};
+  return {motor:route?.[1]==='tcmep',auditory:route?.[1]==='baer',mapping:location.hash.toLowerCase()==='#mapping',monitor:!!route?.[2]};
 }
-function changeMode({motor,auditory,monitor},write=true){
-  if(state.motor===motor&&state.auditory===auditory&&state.monitor===monitor)return;
-  stop();Object.assign(state,{motor,auditory,monitor,index:0,blocked:false});
-  if(write)history.pushState(null,'','#'+(auditory?'baer':motor?'tcmep':'ssep')+(monitor?'-monitor':''));
+function changeMode({motor,auditory,monitor,mapping=false},write=true){
+  if(mapping)monitor=false;
+  if(state.mapping===mapping&&state.motor===motor&&state.auditory===auditory&&state.monitor===monitor)return;
+  stop();Object.assign(state,{motor,auditory,mapping,monitor,index:0,blocked:false});
+  if(write)history.pushState(null,'','#'+(mapping?'mapping':auditory?'baer':motor?'tcmep':'ssep')+(monitor?'-monitor':''));
   setup();
 }
 window.addEventListener('hashchange',()=>changeMode(readRoute(),false));
-$('#modality').onchange=e=>changeMode({motor:e.target.value==='tcmep',auditory:e.target.value==='baer',monitor:state.monitor});
+$('#modality').onchange=e=>changeMode({motor:e.target.value==='tcmep',auditory:e.target.value==='baer',mapping:e.target.value==='mapping',monitor:state.monitor});
 $$('[data-mode]').forEach(btn=>btn.onclick=()=>changeMode({...state,monitor:btn.dataset.mode==='monitor'}));
 $$('[data-ear]').forEach(btn=>btn.onclick=()=>{
   const left=btn.dataset.ear==='left';
@@ -445,7 +464,7 @@ $('#prev').onclick=()=>choose(state.index-1);$('#next').onclick=()=>choose(state
 $('#play').onclick=togglePlay;
 
 function currentReferences(){
-  return state.auditory?auditoryReferences:state.motor?motorReferences:references;
+  return state.mapping?mappingCase.references:state.auditory?auditoryReferences:state.motor?motorReferences:references;
 }
 function citations(keys){
   return '<div class="references">'+keys.map(k=>{
@@ -455,6 +474,10 @@ function citations(keys){
 }
 function openReader(sources){
   if(state.playing)stop();
+  if(state.mapping){
+    $('#paper').innerHTML=mappingCase.reader(sources);
+    dialog.showModal();dialog.scrollTop=0;return
+  }
   const [,key,cat,title,desc,a,b,refs]=state.list[state.index];
   const notes='<p class="fine">Educational model, not a clinical instrument. AI-assisted anatomical illustrations and original vector overlays simplify individual anatomy. Magnification is relative to the current illustration. Distances, crossings in projection and animation timing are schematic.</p>';
   const intro=state.auditory?auditoryIntro:state.motor?'Follow a representative crossed projection from the left motor cortex to the right hand or shin. The spinal enlargement and nerve roots are a composite illustration. The anterior brainstem view reverses screen left and right. Labels indicate the patient’s sides.':'Follow a right-sided vibration signal through the classical three-neuron DCML pathway. For anatomical sections, compare the cord and medulla directly with the teaching atlases below.';
@@ -493,8 +516,9 @@ function frame(now){
   const dt=Math.min(90,now-last);last=now;
   if(!dialog.open&&!document.hidden){
     if(state.playing){
-      const duration=state.monitor?8600:8100;
+      const duration=state.mapping?mappingCase.durations[state.index]:state.monitor?8600:8100;
       state.elapsed+=dt;
+      if(state.mapping)mappingCase.advance(state.elapsed/duration);
       $('#play').style.setProperty('--progress',state.elapsed/duration*100+'%');
       if(state.elapsed>=duration){
         if(state.index<state.list.length-1)show(state.index+1);
