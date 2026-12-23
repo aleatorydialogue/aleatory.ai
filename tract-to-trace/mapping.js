@@ -4,9 +4,11 @@ const mappingCase=(()=>{
     sep:['MacDonald et al. · ISIN recommendations','Median nerve SEPs, subdural strips and the central sulcus. See Figure 15.','https://doi.org/10.1016/j.clinph.2018.10.008'],
     variants:['Romstöck et al. · Central sulcus localization','Phase reversal in 230 patients with tumors and atypical response patterns.','https://jnnp.bmj.com/content/72/2/221'],
     strip:['Saito et al. · Direct cortical monitoring','Six-contact strip, median nerve phase reversal and contralateral hand recordings.','https://pubmed.ncbi.nlm.nih.gov/30875689/'],
+    polarity:['Yamada et al. · Bipolar cortical stimulation','Comparison of both polarities across the precentral and postcentral gyri.','https://pubmed.ncbi.nlm.nih.gov/34454261/'],
+    apb:['Motoyama et al. · Hand muscle recordings','Polyphasic APB responses to direct cortical stimulation. See Table 1 and Figure 2.','https://doi.org/10.2176/nmc.51.15'],
     motor:['MacDonald et al. · ASNM position statement','Physiology and interpretation of intraoperative motor evoked potentials.','https://asnm.org/wp-content/uploads/2023/05/Intraoperative_Motor_Evoked_.pdf'],
     anatomy:['UTHealth Houston · Corticospinal pathway','Motor cortex, descending axons and spinal motor circuits.','https://nba.uth.tmc.edu/neuroanatomy/L6/Lab06p32_index.html'],
-    suction:['Raabe et al. · Continuous dynamic mapping','Monopolar stimulation at the tip of a surgical suction instrument.','https://pubmed.ncbi.nlm.nih.gov/24628613/'],
+    suction:['Raabe et al. · Continuous dynamic mapping','Cathodal stimulation through a suction tip, with five 500 µs pulses at 4 ms intervals.','https://pubmed.ncbi.nlm.nih.gov/24628613/'],
     device:['Spes Medica · DryTouch','Manufacturer’s description of the suction stimulator. Instrument design only.','https://www.spesmedica.com/en/iom/stimulation-probes/'],
     combined:['Clinical Neurophysiology · Motor monitoring and continuous mapping','Direct cortical monitoring alongside dynamic subcortical mapping during tumor resection.','https://pubmed.ncbi.nlm.nih.gov/40902336/'],
     linear:['Subcortical stimulation and tract proximity','Study reporting an approximately linear relationship under its test conditions.','https://pmc.ncbi.nlm.nih.gov/articles/PMC10501987/'],
@@ -14,6 +16,8 @@ const mappingCase=(()=>{
   }
   const limits='The rough 1 mA per 1 mm relationship refers to the lowest current that evokes a reproducible response under particular conditions. At a fixed 10 mA, a reproducible response indicates a threshold of 10 mA or less. It cannot give an exact distance. Pulse duration, tissue properties, fluid and probe contact all matter. Absence of a response does not establish a safe margin.';
   const parallel='Direct cortical stimulation and dry-touch suction mapping run throughout the same resection interval. Each sweep starts at its own stimulus. The colored pulses separate the sources visually and do not prescribe a pulse schedule.';
+  const montage='In this bipolar setup, contact 3 is the anode (+) over left M1 and contact 4 is the cathode (−) over the postcentral gyrus. The arc shows the direction of conventional current through tissue. The descending light shows neural activity recruited near contact 3. The exact field and recruitment depend on anatomy and electrode placement.';
+  const suction='The exposed suction tip is the cathode (−) of a separate monopolar circuit with a distant return electrode outside the drawing. In this case it delivers five 10 mA pulses, each 500 µs wide. The interstimulus interval (ISI) is 4 ms from one pulse onset to the next.';
   const lessons=[
     ['Phase reversal','mapping','01  /  Right median SSEP','Phase reversal',
       'Right median nerve stimulation produces opposite peaks at contacts 3 and 4. The reversal near 20 ms places the left central sulcus between them.',
@@ -26,15 +30,15 @@ const mappingCase=(()=>{
       'The strip samples the hand region in this illustration. The phase reversal alone cannot identify a motor representation. Direct testing of the selected site supplies the functional evidence.',
       ['sep','variants','strip']],
     ['Hand CMAP','mapping','03  /  Direct cortical MEP','Hand response',
-      'Direct stimulation at contact 3 evokes a repeatable compound muscle action potential (CMAP) in the right abductor pollicis brevis (APB).',
-      'Here the strip switches from recording sensory potentials to stimulating left M1. Descending activity travels through the corticospinal tract (CST), crosses in the lower medulla and recruits spinal motor neurons. The median nerve carries motor impulses to the right thumb muscle.',
-      'The hand recording is a muscle motor evoked potential elicited by direct cortical stimulation (DC-MEP). Its waveform is a compound response of recruited muscle fibers. The second sweep resembles the first and provides a reference for the resection phase.',
-      ['strip','motor','anatomy']],
+      'The anode at 3 (+) targets M1. Contact 4 (−) is the return. Stimulation evokes a repeatable CMAP in the right abductor pollicis brevis (APB).',
+      montage,
+      'Activity descends the corticospinal tract (CST), crosses in the lower medulla and recruits spinal motor neurons. The median nerve carries impulses to the right thumb muscle. The resulting compound muscle action potential (CMAP) is the muscle response to direct cortical stimulation (DC-MEP). Compare the repeat sweep with the dashed baseline.',
+      ['polarity','apb','strip','motor','anatomy']],
     ['Resection','mapping','04  /  Tumor resection','Two stimuli',
-      'Contact 3 keeps testing the motor pathway while the DryTouch suction tip maps the cavity wall at 10 mA. Both traces come from the right APB.',
-      parallel,
-      'The illustrated opening is anterior to the strip. The insulated suction instrument stimulates at its exposed tip while tissue is removed. The upper trace follows the cortical stimulus. The lower trace tests whether the probe recruits motor fibers at its current position.',
-      ['combined','suction','device','motor']],
+      'DC-MEP monitoring continues as the cathodal DryTouch tip maps the cavity wall at 10 mA. Hover over or tap the tip to see the pulse train.',
+      parallel+' Both recordings come from the right APB. The upper trace follows cortical stimulation through contacts 3 and 4. The lower trace tests whether the probe recruits motor fibers at its current position.',
+      suction,
+      ['combined','suction','device','polarity','motor']],
     ['CST approach','mapping','05  /  Subcortical mapping','Approaching the CST',
       'Drag the tip toward the highlighted corticospinal tract (CST). In this model a second hand response appears at a gap of 10 mm or less.',
       'The slider replays an illustrative cut through a tumor. The ruler measures the drawn gap to the nearest highlighted fiber. The 10 mA probe current stays fixed. The cortical hand response remains present throughout.',
@@ -49,8 +53,8 @@ const mappingCase=(()=>{
     const [, ,category,title,desc,detail,more,keys]=lessons[state.index]
     const note='<p class="fine">Fictional teaching case. All waveforms, latencies and distances are simulated. Tissue boundaries and fiber paths are schematic. This model cannot guide a resection or determine clinical thresholds.</p>'
     const overview='<p>A left frontal tumor lies near the corticospinal fibers serving the right hand. The strip is drawn above a parasagittal cut through the hand area, anterior to the left. Structures at different depths are projected together. The tumor and surgical opening are illustrative. Only the tip-to-tract ruler uses model millimeters.</p>'
-    const timing='<h3>Reading the recordings</h3><p>The six sensory traces share a reference and show negative voltage upward. The muscle sweeps start at their respective stimuli, with a common illustrative time scale and arbitrary voltage units. The dashed cortical trace is the baseline. Stimulus artifacts are omitted. Shapes, latencies and relative amplitudes are examples.</p>'
-    return (sources?'<div class="eyebrow">Tract to Trace · Brain mapping</div><h2 id="reader-title">Sources &amp; model notes</h2>'+overview+'<p>'+parallel+'</p><h3>What 10 mA means</h3><p>'+limits+'</p>':
+    const timing='<h3>Reading the recordings</h3><p>The six sensory traces share a reference and show negative voltage upward. Muscle sweeps start at their respective stimuli and use arbitrary voltage units. The dashed cortical trace is the baseline. Overlapping motor unit responses produce the sharp peaks and troughs of these polyphasic examples. Waveform shape, latency and amplitude can vary. Stimulus artifacts are omitted.</p>'
+    return (sources?'<div class="eyebrow">Tract to Trace · Brain mapping</div><h2 id="reader-title">Sources &amp; model notes</h2>'+overview+'<h3>Two stimulation circuits</h3><p>'+montage+'</p><p>'+suction+'</p><p>'+parallel+'</p><h3>What 10 mA means</h3><p>'+limits+'</p>':
       '<div class="eyebrow">'+category+'</div><h2 id="reader-title">'+title+'</h2><p>'+desc+'</p><p>'+detail+'</p><p>'+more+'</p>')+
       timing+note+'<h3>References</h3>'+citations(sources?Object.keys(references):keys)
   }
@@ -60,9 +64,31 @@ const mappingCase=(()=>{
   const strength=[.16,.47,.89,-1,-.48,-.18]
   const sense=(t,j)=>strength[j]*(12*bell(t,20,1.65)-7*bell(t,26,2.54)+1.9*bell(t,34,3.6))+
     .38*Math.sin(t*1.14+j)+.28*Math.cos(t*.72-j)-1.35*bell(t,13.3,1.03)
-  const muscle=(t,probe=false,repeat=false)=>{
-    const x=t+(probe?2.4:0)-(repeat?.35:0)
-    return (probe?.85:repeat?.94:1)*(-14*bell(x,24.8,.77)+20*bell(x,27.1,.98)-11*bell(x,30.3,1.45)+3.1*bell(x,34,2.2))
+  // Illustrative right APB deflections [time in ms, amplitude, repeat amplitude].
+  // Stagger the phases and vary secondary peaks independently of the stimulus train.
+  const corticalAPB=[
+    [23.6,0,0],[24.1,2,1.6],[24.7,-6,-5],[25.1,-3,-2],[25.6,7,6],
+    [26.4,-22,-20],[26.85,-6,-8],[27.1,-9,-11],[27.85,21,22],[28.35,9,7],
+    [28.7,12,9],[29.35,-14,-16],[29.95,-4,-6],[30.35,-7,-5],[31.15,10,12],
+    [31.8,4,3],[32.35,6,5],[33.25,-6,-7.5],[34.1,-2,-1],[35.2,3.5,4.5],
+    [36.1,1,1.5],[36.7,1.5,1.1],[38,-1.6,-2],[39.4,-.5,-.4],[40.5,.6,.8],[42,0,0]
+  ]
+  const probeAPB=[
+    [21.6,0],[22.1,1.2],[22.65,-4],[23.3,4.5],[23.9,-9],[24.3,-5],
+    [24.95,-18],[25.55,3],[25.9,1],[26.5,17],[27.15,7],[27.7,-13],
+    [28.05,-6],[28.5,-8],[29.25,9.5],[29.9,4],[30.3,6],[31.35,-6.5],
+    [32.1,-2],[32.55,-3],[33.6,3.7],[34.4,1.2],[35,1.8],[36.4,-1.4],[38.3,.7],[40,0]
+  ]
+  function muscle(probe=false,repeat=false){
+    const points=probe?probeAPB:corticalAPB,k=repeat?2:1
+    let j=1
+    return wave(t=>{
+      const x=t-(repeat?.32:0)
+      if(x<=points[0][0]||x>=points.at(-1)[0])return 0
+      while(x>points[j][0])j++
+      const a=points[j-1],b=points[j],u=(x-a[0])/(b[0]-a[0])
+      return a[k]+(b[k]-a[k])*u*(1+1.25*(1-u)*(u-.5))
+    },25)
   }
   function wave(fn,center){
     let points=''
@@ -83,12 +109,12 @@ const mappingCase=(()=>{
       '<div id="contactNote" aria-live="polite"></div>'
   }
   function motorChart(probe){
-    const response=wave(t=>muscle(t,probe,!probe),25)
+    const response=muscle(probe,!probe)
     return '<div class="mapMotor '+(probe?'probe':'cortical')+'"><div class="mapHeading"><b>'+
-      (probe?'DryTouch · 10 mA':'DC-MEP · Contact 3')+'</b><span '+(probe?'id="probeStatus" role="status"':'')+'>'+
+      (probe?'DryTouch · Cathodal · 10 mA':'DC-MEP · 3+ / 4−')+'</b><span '+(probe?'id="probeStatus" role="status"':'')+'>'+
       (probe?'No response':'CMAP present')+'</span></div><svg viewBox="0 0 400 50" preserveAspectRatio="none" aria-hidden="true">'+grid(50)+
       '<path class="mapNoise" d="'+wave(t=>.42*Math.sin(4*t)+.26*Math.cos(8*t)+.25*Math.sin(t),25)+'"/>'+
-      (probe?'':'<path class="mapGhost" d="'+wave(t=>muscle(t),25)+'"/>')+
+      (probe?'':'<path class="mapGhost" d="'+muscle()+'"/>')+
       '<path class="mapPlot" d="'+response+'"/><rect class="mapSweep" width="2" height="50" fill="currentColor"/></svg></div>'
   }
   let gap=19,selected=3,ui,paths,manual=false
@@ -147,6 +173,8 @@ const mappingCase=(()=>{
         <radialGradient id="lesion"><stop stop-color="#9d7196"/><stop offset=".62" stop-color="#926f98"/><stop offset=".91" stop-color="#704a78"/><stop offset="1" stop-color="#b18dbe"/></radialGradient>
         <linearGradient id="housing" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#bfdcee" stop-opacity=".75"/><stop offset=".14" stop-color="#6190a9" stop-opacity=".64"/><stop offset=".72" stop-color="#324f64" stop-opacity=".84"/><stop offset="1" stop-color="#d6e5e4" stop-opacity=".8"/></linearGradient>
         <linearGradient id="steel"><stop stop-color="#1a2a39"/><stop offset=".16" stop-color="#5c7589"/><stop offset=".37" stop-color="#e6f8ff"/><stop offset=".55" stop-color="#98b4c9"/><stop offset=".86" stop-color="#526879"/><stop offset="1" stop-color="#1e3142"/></linearGradient>
+        <linearGradient id="arcColor"><stop stop-color="${teal}"/><stop offset=".52" stop-color="#f4ffff"/><stop offset="1" stop-color="${purple}"/></linearGradient>
+        <path id="currentArc" d="M460 144 C462 208 558 208 560 144" pathLength="100"/>
         <radialGradient id="mapTurq"><stop stop-color="#affffa"/><stop offset="1" stop-color="#27ebdf" stop-opacity="0"/></radialGradient>
         <radialGradient id="mapGold"><stop stop-color="#ffffc2"/><stop offset=".4" stop-color="#ffb535" stop-opacity=".75"/><stop offset="1" stop-color="#f68121" stop-opacity="0"/></radialGradient>
         <radialGradient id="wall"><stop stop-color="#121627"/><stop offset=".82" stop-color="#3e253e"/><stop offset="1" stop-color="#795061"/></radialGradient>
@@ -182,15 +210,31 @@ const mappingCase=(()=>{
         ${i===1?'<path d="M460 49V82" stroke="#64f2e1" stroke-width="3"/><circle cx="460" cy="166" r="40" fill="url(#mapTurq)"/><path d="M443 182 Q460 203 479 182" stroke="#e1fffa" stroke-width="3" fill="none"/>':''}
         <path d="M509 57V144" stroke="#fff" stroke-width="2.3" stroke-dasharray="5 5"/>
         <path d="M500 65 L509 76 518 65" fill="none" stroke="white" stroke-width="3"/>
-      </g>`:`<g class="mapLabel" text-anchor="middle" fill="${teal}" font-size="23" font-weight="700">
-        <text x="475" y="35">DC-MEP · M1</text>
-        <path d="M460 48 V82" stroke="${teal}" stroke-width="2.6"/>
+      </g>`:`<g class="stripPolarity">
+        <g fill="${teal}">
+          <text class="mapLabel" text-anchor="end" x="431" y="45">M1 · Anode</text>
+          <path d="M460 54 V86" stroke="${teal}" stroke-width="3"/>
+          <circle cx="460" cy="37" r="19"/>
+        </g>
+        <g fill="${purple}">
+          <text class="mapLabel" x="589" y="45">Cathode</text>
+          <path d="M560 54 V86" stroke="${purple}" stroke-width="3"/>
+          <circle cx="560" cy="37" r="19"/>
+        </g>
+        <path d="M450 37h20 M460 27v20 M550 37h20" fill="none" stroke="#101626" stroke-width="5" stroke-linecap="round"/>
       </g>`}
       <path d="M787 115 H815 C872 115 830 23 900 23" fill="none" stroke="#7c96ad" stroke-width="11"/>
       <path d="M787 113 H815 C872 113 830 21 900 21" fill="none" stroke="#d4e9fa" stroke-width="2"/>
       <rect x="218" y="86" width="588" height="55" rx="27" fill="url(#housing)" stroke="#b6d7e6" stroke-width="2"/>
       ${[1,2,3,4,5,6].map(n=>'<rect x="'+(146+100*n)+'" y="135" width="28" height="9" rx="3" fill="#d0d8df" stroke="#344558" stroke-width="2"/>').join('')}
       ${motor?`<circle class="motorFlash" cx="460" cy="160" r="66" fill="url(#mapTurq)"/>
+        <g fill="none" stroke-linecap="round">
+          <use href="#currentArc" stroke="#122131" stroke-width="10"/>
+          <use href="#currentArc" stroke="url(#arcColor)" stroke-width="5"/>
+          <use id="currentPulse" href="#currentArc" stroke="white" stroke-width="8" stroke-dasharray="17 110"/>
+          <path d="M505 183l12 9-12 9" stroke="#122131" stroke-width="9"/>
+          <path d="M505 183l12 9-12 9" stroke="white" stroke-width="4.5"/>
+        </g>
         <path id="fromCortex" d="${cst}" fill="none"/><path id="fromTip" d="${lowerCST}" fill="none"/>
         <g id="cortexSpark"><circle r="42" fill="url(#mapTurq)"/><circle r="7" fill="white"/></g>
         <g id="tipSpark"><circle r="50" fill="url(#mapGold)"/><circle r="9" fill="#fff3bb" stroke="#f69743" stroke-width="2"/></g>
@@ -201,8 +245,8 @@ const mappingCase=(()=>{
         ${nameTag(645,532,250,'Left S1 · Hand area',purple)}
         <path d="M543 169 Q580 196 760 193 L799 228 V496 L771 529" stroke="#503376" stroke-width="2" fill="none" class="mapLabel" stroke-dasharray="5 5"/>`}
       ${mapping?`<g class="mapLabel" fill="${amber}" font-size="22" font-weight="700">
-        <text x="201" y="49">DryTouch</text><text x="201" y="76">10 mA</text>
-        <path d="M191 58 H157" stroke="${amber}" stroke-width="2"/>
+        <text x="181" y="43">DryTouch</text><text x="181" y="71">10 mA</text>
+        <path d="M172 54 H153" stroke="${amber}" stroke-width="2"/>
       </g>
       <g id="instrument">
         <path id="proximalTube" fill="none" stroke="#152838" stroke-width="33" stroke-linecap="round"/>
@@ -218,7 +262,7 @@ const mappingCase=(()=>{
           <circle r="35" fill="url(#mapGold)"/>
           <circle id="mapPing" r="9" stroke="#ffce75" stroke-width="3" fill="none"/>
         </g>
-        <circle id="pickup" r="7" fill="#fff5cd" stroke="#f6ae47" stroke-width="2" cy="350"/>
+        <circle id="pickup" r="9" fill="#fff5cd" stroke="#f6ae47" stroke-width="2" cx="408" cy="350"/>
       </g>
       <g id="mapRuler" fill="none" stroke-width="2.8">
         <path stroke="#222534" stroke-width="5"/><path stroke="#ffcb7c" stroke-dasharray="5 3"/>
@@ -238,6 +282,80 @@ const mappingCase=(()=>{
   function plate(){
     return {key:'mapping',N:900,height:650,scale:1,labels:[],focus:state.index>=3?[332,332]:[505,180],caption:'Left hemisphere · Anterior on left'}
   }
+  function addProbeControls(el){
+    const grip=ui.grip=document.createElement('button')
+    grip.type='button'
+    grip.className='mapGrip'
+    grip.setAttribute('aria-label','Cathodal suction tip. Show pulse settings or drag to change the model gap.')
+    grip.setAttribute('aria-controls','probeSettings')
+    grip.setAttribute('aria-describedby','probeSettings')
+    grip.setAttribute('aria-expanded','false')
+    const card=ui.card=document.createElement('div')
+    card.id='probeSettings'
+    card.hidden=true
+    // 8 drawing units per millisecond, onset to onset.
+    card.innerHTML=`<b>Cathodal <span>10 mA</span></b>
+      <svg aria-hidden="true" viewBox="0 0 148 20" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M0 3 H8v14h4V3 H40v14h4V3 H72v14h4V3 H104v14h4V3 H136v14h4V3 H148"/>
+      </svg>
+      <div>Pulse width <strong>500 µs</strong></div>
+      <div>Train <strong>5 pulses</strong></div>
+      <div>ISI <strong>4 ms</strong></div>`
+    el.append(grip,card)
+    let pinned=false,dragged=false
+    function reveal(show){
+      card.hidden=!show
+      grip.setAttribute('aria-expanded',String(show))
+      if(show)positionTip()
+    }
+    ui.dismiss=grip.onblur=()=>{pinned=false;reveal(false)}
+    grip.onpointerenter=e=>{if(e.pointerType!=='touch')reveal(true)}
+    grip.onpointerleave=()=>{if(!pinned&&!grip.matches(':focus-visible'))reveal(false)}
+    grip.onfocus=()=>{if(grip.matches(':focus-visible'))reveal(true)}
+    grip.onclick=e=>{
+      if(dragged&&e.detail)return
+      stop()
+      pinned=!pinned
+      reveal(pinned)
+    }
+    // The range input provides the same movement from the keyboard.
+    grip.onpointerdown=e=>{
+      if(e.button!==0)return
+      e.stopPropagation()
+      grip.focus({preventScroll:true})
+      grip.setPointerCapture(e.pointerId)
+      const startX=e.clientX,original=gap
+      dragged=false
+      stop()
+      grip.onpointermove=event=>{
+        if(!grip.hasPointerCapture(event.pointerId))return
+        const dx=event.clientX-startX
+        if(!dragged&&Math.abs(dx)<3)return
+        dragged=true
+        explore(clamp(original-dx/(unit*camera.z*10),6,20))
+      }
+    }
+  }
+  // Keep text at screen size as the plate zooms. Use the upper left on
+  // narrow screens where a full card beside the tip would cover the ruler.
+  function positionTip(X,Y,S){
+    if(!ui.grip)return
+    if(S){
+      ui.viewport={X,Y,S}
+      ui.grip.style.setProperty('--hit',Math.max(76,44/S)+'px')
+      ui.grip.style.setProperty('--disc',Math.max(34,18/S)+'px')
+    }
+    const {card,viewport}=ui
+    if(card.hidden||!viewport)return
+    const scale=viewport.S,x=viewport.X+(400-10*gap)*scale,y=viewport.Y+350*scale
+    const space=Math.max(22,24*scale+9)
+    const left=x-space-card.offsetWidth
+    const above=y-space-card.offsetHeight
+    let top=y-card.offsetHeight/2
+    if(left<6)top=above>=42||y-46>h-y-5?above:y+space
+    card.style.transform='translate('+((clamp(left,6,w-card.offsetWidth-6)-viewport.X)/scale)+'px,'+
+      ((clamp(top,46,h-card.offsetHeight-5)-viewport.Y)/scale)+'px) scale('+(1/scale)+')'
+  }
   function draw(){
     const i=state.index
     const el=document.createElement('div')
@@ -254,31 +372,12 @@ const mappingCase=(()=>{
       inspect(selected)
       el.querySelector('.p'+selected).setAttribute('aria-pressed','true')
     }else{
-      el.classList.add('driving')
       const get=sel=>el.querySelector(sel)
-      ui.flash=get('.motorFlash')
+      ui.flash=get('.motorFlash');ui.current=get('#currentPulse')
       paths=[['#fromCortex','#cortexSpark'],['#fromTip','#tipSpark']].map(([id,particle])=>({line:get(id),particle:get(particle)}))
       if(i>=3){
-        // The native range input provides the same movement from the keyboard.
-        const grip=document.createElement('div')
-        grip.className='mapGrip'
-        grip.title='Drag the suction tip to change the model gap'
-        grip.setAttribute('aria-hidden','true')
-        el.append(grip)
-        grip.onpointerdown=e=>{
-          if(e.button!==0)return
-          e.stopPropagation()
-          grip.setPointerCapture(e.pointerId)
-          const startX=e.clientX,original=gap
-          stop()
-          grip.onpointermove=event=>{
-            if(grip.hasPointerCapture(event.pointerId)){
-              explore(clamp(original-(event.clientX-startX)/(unit*camera.z*10),6,20))
-            }
-          }
-        }
-        grip.ondblclick=e=>e.stopPropagation()
-        ui.grip=grip;ui.pickup=get('#pickup')
+        addProbeControls(el)
+        ui.pickup=get('#pickup')
         ui.cavity=get('#mapCavity')
         ui.tubes=['#proximalTube','#tubeRim','#tubeLight'].map(get)
         ui.tip=get('#metalTip');ui.tipLight=get('#tipLight')
@@ -305,7 +404,7 @@ const mappingCase=(()=>{
     $('#probeGap').setAttribute('aria-valuetext',label+' model gap')
     $('#modelGap').textContent=mm
     ui.grip.style.left=x+'px'
-    ui.pickup.setAttribute('cx',x)
+    positionTip()
     ui.cavity.setAttribute('d','M153 138 C163 200 164 234 145 292 Q119 369 182 391 C'+(x-24)+' 396 '+x+' 372 '+x+' 350 C'+x+' 311 '+Math.max(x,230)+' 255 232 136 Q202 132 153 138Z')
     const angle=Math.atan2(x-185,195)
     const rotation=-angle*180/Math.PI
@@ -351,12 +450,14 @@ const mappingCase=(()=>{
       return
     }
     ui.flash.style.opacity=flash(p)
+    // Conventional current between the two strip contacts, separate from the CST volley.
+    ui.current.style.opacity=p<.18?Math.sin(p/.18*Math.PI):0
+    ui.current.setAttribute('stroke-dashoffset',17-117*Math.min(p/.18,1))
     if(i>=3){
       ui.ping.setAttribute('r',8+44*f)
       ui.ping.style.opacity=1-f
       ui.tipLight.style.opacity=.6+.4*flash(f)
       ui.pickup.style.opacity=ui.positive&&f<.15?Math.sin(Math.PI*f/.15):0
-      ui.pickup.setAttribute('cx',400-(1-Math.min(f/.15,1))*gap*10)
     }
     paths.forEach(({line,particle},j)=>{
       if(j&&!ui.positive){particle.style.opacity=0;return}
@@ -367,5 +468,5 @@ const mappingCase=(()=>{
       particle.style.opacity=Math.sin(a*Math.PI)**.4
     })
   }
-  return {lessons,references,reader,plate,thumb,draw,panel,animate,advance,durations,get manual(){return manual}}
+  return {lessons,references,reader,plate,thumb,draw,panel,animate,advance,durations,positionTip,dismissTip:()=>ui.dismiss?.(),get manual(){return manual}}
 })()

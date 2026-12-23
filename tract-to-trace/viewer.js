@@ -76,6 +76,7 @@ function setHome(now=false){
 function paint(){
   const {x,y,z}=camera,X=baseX*z+x,Y=baseY*z+y,S=unit*z;
   active.style.transform='translate3d('+X+'px,'+Y+'px,0) scale('+S+')';
+  if(state.mapping)mappingCase.positionTip(X,Y,S);
   $('#zoom').textContent=z.toFixed(1)+'×';
   $('#minus').disabled=goal.z<=.601;$('#plus').disabled=goal.z>=5.999;
   for(let m of markers){
@@ -506,6 +507,7 @@ document.addEventListener('fullscreenchange',()=>{
 });
 window.addEventListener('keydown',e=>{
   if(dialog.open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('select,input'))return;
+  if(state.mapping&&e.key==='Escape')mappingCase.dismissTip();
   if(e.code==='Space'&&e.target.closest('button'))return;
   const commands={ArrowRight:()=>choose(state.index+1),ArrowLeft:()=>choose(state.index-1),Home:()=>choose(0),End:()=>choose(state.list.length-1),' ':togglePlay,'+':()=>magnify(1),'=':()=>magnify(1),'-':()=>magnify(-1),'0':()=>setHome(),l:()=>$('#labels').click(),f:()=>$('#fullscreen').click()};
   const fn=commands[e.key]||commands[e.key.toLowerCase()];
