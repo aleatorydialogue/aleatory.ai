@@ -2,101 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#070d14">
-  <title>NeuroAtlas · SSEP, TcMEP and BAER</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script defer src="atlas.js"></script>
-  <script defer src="plates.js?v=2"></script>
-  <script defer src="motor.js?v=2"></script>
-  <script defer src="auditory.js?v=3"></script>
-  <script defer src="viewer.js?v=3"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tract to Trace</title>
+  <link rel="canonical" href="https://aleatory.ai/tract-to-trace/">
+  <script>
+    location.replace('/tract-to-trace/' + location.search + location.hash);
+  </script>
 </head>
 <body>
-<div id="app">
-  <header>
-    <div class="identity">
-    <div class="brand">
-      <svg aria-hidden="true" width="44" height="40" viewBox="0 0 46 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2">
-        <path d="M2 21Q8 21 12 12C15 5 18 3 21 8S28 32 32 30Q35 30 37 25T44 20"/>
-        <path d="M2 25Q8 25 13 18C17 10 19 6 23 8S29 26 34 25Q37 25 40 21T44 20" opacity=".7"/>
-        <path d="M2 21Q8 21 11 25T16 30C23 30 22 7 29 7S34 21 44 20"/>
-        <path d="M2 21Q9 21 12 29C15 37 18 36 21 31S28 9 32 14Q35 19 38 22T44 23" opacity=".65"/>
-      </svg>
-      <span>NeuroAtlas</span>
-    </div>
-    <label class="modality">
-      <select id="modality" aria-label="Monitoring modality">
-        <option value="ssep">SSEP</option>
-        <option value="tcmep">TcMEP</option>
-        <option value="baer">BAER</option>
-      </select>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </label>
-    </div>
-    <nav class="mode" aria-label="View">
-      <button data-mode="anatomy" aria-pressed="true"><span data-icon="layers"></span>Anatomy</button>
-      <button data-mode="monitor" aria-pressed="false"><span data-icon="wave"></span><span id="monitor-name" class="long">SSEP </span>Monitor</button>
-    </nav>
-    <div class="utility">
-      <button id="sources" aria-label="Sources" title="Sources and model notes"><span data-icon="book"></span><span class="long">Sources</span></button>
-      <span class="divider"></span>
-      <button id="fullscreen" aria-label="Full screen" title="Full screen (F)"><span data-icon="expand"></span></button>
-    </div>
-  </header>
-  <main>
-    <div id="atmosphere" aria-hidden="true"></div>
-    <section id="viewer" aria-label="Anatomical illustration. Scroll or pinch to zoom, drag to pan.">
-      <div id="scene"></div>
-      <svg id="connectors" aria-hidden="true"></svg>
-      <div id="callouts"></div>
-    </section>
-    <section id="info" aria-label="Pathway guide">
-      <div class="copy" aria-live="polite" aria-atomic="true">
-        <div class="eyebrow" id="category"></div>
-        <h1 id="title"></h1>
-        <p id="description"></p>
-      </div>
-      <div class="limbs" role="group" aria-label="Sensory input">
-        <button data-limb="hand" aria-pressed="true"><span data-icon="hand"></span>Right hand</button>
-        <button data-limb="foot" aria-pressed="false"><span data-icon="foot"></span><span id="lower-limb">Right foot</span></button>
-        <button data-ear="right" aria-pressed="true" hidden><span data-icon="ear"></span>Right ear</button>
-        <button data-ear="left" aria-pressed="false" hidden><span data-icon="ear"></span>Left ear</button>
-      </div>
-      <div id="traces" hidden></div>
-      <div class="actions">
-        <button id="play" aria-label="Play pathway"><span id="play-icon" data-icon="play"></span><span id="play-text">Play pathway</span></button>
-        <button id="details"><span data-icon="info"></span>Details</button>
-      </div>
-    </section>
-    <div id="legend" aria-label="Neuron order">
-      <span><i></i>1st order</span><span><i></i>2nd order</span><span><i></i>3rd order</span>
-    </div>
-    <div id="viewtools">
-      <button id="labels" title="Toggle labels (L)" aria-pressed="true" aria-label="Show labels"><span data-icon="tag"></span>Labels<i></i></button>
-    </div>
-    <div id="camera">
-      <button id="minus" aria-label="Zoom out" title="Zoom out (−)"><span data-icon="minus"></span></button>
-      <output id="zoom" aria-label="View zoom">1.0×</output>
-      <button id="plus" aria-label="Zoom in" title="Zoom in (+)"><span data-icon="plus"></span></button>
-      <span class="divider"></span>
-      <button id="reset" aria-label="Reset view" title="Reset view (0)"><span data-icon="fit"></span></button>
-    </div>
-    <div id="viewcaption"></div>
-  </main>
-  <footer>
-    <button class="step" id="prev" title="Previous step (←)" aria-label="Previous step"><span data-icon="back"></span></button>
-    <nav id="chapters" aria-label="Pathway stages"></nav>
-    <button class="step" id="next" title="Next step (→)" aria-label="Next step"><span data-icon="next"></span></button>
-  </footer>
-</div>
-<dialog id="reader" aria-labelledby="reader-title">
-  <div class="reading">
-    <button class="close" aria-label="Close" title="Close (Esc)"><span data-icon="close"></span></button>
-    <div id="paper"></div>
-  </div>
-</dialog>
-<noscript>This interactive atlas needs JavaScript enabled in the browser.</noscript>
+  <p><a href="/tract-to-trace/">Open Tract to Trace</a></p>
 </body>
 </html>

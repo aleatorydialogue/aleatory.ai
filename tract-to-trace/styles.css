@@ -25,7 +25,7 @@ button span[data-icon]{display:grid;place-items:center}
 #app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--header) minmax(0,1fr) var(--footer);min-height:640px;overflow:hidden}
 header,footer{display:flex;align-items:center;position:relative;z-index:2;background:#080f17}
 header{padding:0 calc(var(--inset) * .77);border-bottom:1px solid var(--edge);justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px;letter-spacing:-.05em;font-size:clamp(22px,1.7vw,31px);font-weight:700}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:-.05em;font-size:clamp(22px,1.7vw,31px);font-weight:700;white-space:nowrap}
 .brand svg{color:var(--aqua);width:1.8em;height:1.8em}
 .mode,.limbs,#camera,#labels{display:flex;align-items:center;background:#0d1721cf;border:1px solid #93abc234;border-radius:var(--round)}
 .mode{position:absolute;left:50%;transform:translateX(-50%);padding:4px;border-color:#92bcd624;background:#101c27ac}

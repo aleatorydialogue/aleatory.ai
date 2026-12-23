@@ -397,7 +397,7 @@ function setup(first=false){
   $('#monitor-name').textContent=modality+' ';
   $('#lower-limb').textContent=motor?'Right leg':'Right foot';
   $('.limbs').setAttribute('aria-label',auditory?'Stimulated ear':motor?'Target muscle region':'Sensory input');
-  document.title=modality+' · '+(auditory?'Auditory pathway':motor?'Corticospinal tract':'DCML pathway')+' · NeuroAtlas';
+  document.title=modality+' · '+(auditory?'Auditory pathway':motor?'Corticospinal tract':'DCML pathway')+' · '+$('.brand span').textContent;
   const legend=auditory?['Periphery','Lower brainstem','Upper brainstem']:motor?['Corticospinal','Motor axon','Muscle']:['1st order','2nd order','3rd order'];
   $('#legend').innerHTML=legend.map(name=>'<span><i></i>'+name+'</span>').join('');
   $('#legend').setAttribute('aria-label',auditory?'Auditory pathway':motor?'Motor pathway':'Neuron order');
@@ -459,7 +459,7 @@ function openReader(sources){
   const notes='<p class="fine">Educational model, not a clinical instrument. AI-assisted anatomical illustrations and original vector overlays simplify individual anatomy. Magnification is relative to the current illustration. Distances, crossings in projection and animation timing are schematic.</p>';
   const intro=state.auditory?auditoryIntro:state.motor?'Follow a representative crossed projection from the left motor cortex to the right hand or shin. The spinal enlargement and nerve roots are a composite illustration. The anterior brainstem view reverses screen left and right. Labels indicate the patient’s sides.':'Follow a right-sided vibration signal through the classical three-neuron DCML pathway. For anatomical sections, compare the cord and medulla directly with the teaching atlases below.';
   const traces=state.auditory?auditoryNotes:state.motor?'The upper three rows show a stimulus train and two simulated muscle sweeps on an 80 ms scale. The last row represents a separate epidural D-wave recording after a single pulse, with a 12 ms scale. The plots use arbitrary amplitude units. Full neuromuscular block affects only the repeat muscle sweep in this comparison. The curves are teaching examples and do not define normal values, stimulation settings or alarm criteria.':'All waveforms are synthetic, with negative deflections upward and independent vertical scaling. Peak names use nominal adult latencies. Each channel has its own potential generators and electrode references. The screen is not patient data or a source of alarm thresholds.';
-  $('#paper').innerHTML=sources?'<div class="eyebrow">NeuroAtlas · '+(state.auditory?'BAER':state.motor?'TcMEP':'SSEP')+'</div><h2 id="reader-title">Sources &amp; model notes</h2><p>'+intro+'</p>'+notes+
+  $('#paper').innerHTML=sources?'<div class="eyebrow">'+$('.brand span').textContent+' · '+(state.auditory?'BAER':state.motor?'TcMEP':'SSEP')+'</div><h2 id="reader-title">Sources &amp; model notes</h2><p>'+intro+'</p>'+notes+
     '<h3>Reading a recording</h3><p>'+traces+'</p>'+
     '<h3>Controls</h3><p>Use the top dropdown to switch modalities. The left and right arrow keys step through the pathway. Space starts or pauses the tour. Scroll or pinch the illustration to zoom and drag to pan. Press 0 to recenter, L for labels, or F for full screen.</p>'+citations(Object.keys(currentReferences())):
     '<div class="eyebrow">'+cat+'</div><h2 id="reader-title">'+title.replace('<br>','')+'</h2><p>'+desc+'</p><p>'+a+'</p><p>'+b+'</p>'+
