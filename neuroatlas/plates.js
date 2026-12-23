@@ -16,7 +16,7 @@ const pictures = {
   lateral:['macro',3,.83,'','Left hemisphere · Lateral view'],
   medial:['limbs',2,.83,'','Left hemisphere · Medial view']
 };
-const inks=['#d5e1ec','#ffad42','#30eaff','#c289ff'];
+const sensoryInks=['#d5e1ec','#ffad42','#30eaff','#c289ff'];
 function plateData(key,foot,monitor) {
   const limb=foot?'foot':'hand';
   const [file,q,scale,style,caption]=pictures[key];
@@ -171,6 +171,6 @@ function plateData(key,foot,monitor) {
 function picture(key){
   const [file,q]=pictures[key];
   const position=q===null?'':('background-size:200% 200%;background-position:'+(q%2?'100%':'0')+' '+(q>=2?'100%':'0')+';');
-  const orientation=key==='hand'||key==='foot'?'transform:scaleX(-1);':'';
+  const orientation=['hand','foot','apb'].includes(key)?'transform:scaleX(-1);':'';
   return '<span class="specimen art-'+file+'" style="'+position+orientation+'"></span>';
 }

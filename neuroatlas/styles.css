@@ -55,7 +55,7 @@ main{position:relative;isolation:isolate;overflow:hidden;background:
 .plate.wide .specimen{filter:brightness(.70) contrast(1.15) saturate(.78);mask-image:linear-gradient(180deg,black 76%,transparent 99.7%)}
 .plate.soft{mask-image:radial-gradient(ellipse farthest-side,#000 69%,#000b 89%,transparent)}
 .plate.palmar .signals,.plate.plantar .signals{transform:scaleX(-1)}
-.plate.palmar,.plate.cutaway{mask-image:linear-gradient(black 85%,transparent 100%)}
+.plate.palmar,.plate.apb,.plate.cutaway{mask-image:linear-gradient(black 85%,transparent 100%)}
 .plate.plantar{mask-image:linear-gradient(transparent,black 19%)}
 .plate.fade .signals{mask-image:linear-gradient(90deg,transparent,black 14%,black 86%,transparent)}
 .plate.fade .specimen{mask-image:linear-gradient(180deg,transparent,#000 13%,#000 84%,transparent),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
@@ -249,4 +249,63 @@ h3{font-size:16px;margin:22px 0 6px;color:var(--text)}
   #traces{width:100%;max-width:none;grid-area:3/1/4/-1}
   .channel svg{height:31px}
   .monitor .chapter{min-width:100px}
+}
+
+/* Modality selector and motor illustrations */
+.art-motor{background-image:url("assets/motor.png")}
+.art-pyramids{background-image:url("assets/pyramids.svg")}
+.art-ventral{background-image:url("assets/ventral.svg")}
+.plate.shin{mask-image:linear-gradient(transparent,black 16%,black 100%)}
+.identity{display:flex;align-items:center;gap:clamp(12px,1.45vw,26px)}
+.modality{position:relative;color:var(--aqua);display:flex}
+.modality select{appearance:none;font:inherit;font-size:max(12px,.94em);font-weight:750;letter-spacing:.02em;background:#122431;color:inherit;border:1px solid #6797a650;border-radius:var(--round);padding:0 2.3em 0 1.05em;cursor:pointer;height:2.7em}
+.modality select:hover{border-color:#6fe5db92}
+.modality select:focus-visible,.blockSwitch input:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+.modality svg{position:absolute;pointer-events:none;right:.81em;top:50%;transform:translateY(-50%);width:1.02em}
+.modality option{background:#122431;color:var(--text)}
+.motor{--one:#ff795d;--two:#4be1ff;--three:#ffd062}
+.motor .channel svg{color:var(--trace)}
+.motor .channel{grid-template-columns:5.6em minmax(0,1fr) 3.25em}
+.motor .chartnote.sub{margin:4px 0 0;padding:6px 0 0;border-top:1px solid var(--edge)}
+.motor #traces{max-width:33em}
+.blockSwitch{display:flex;align-items:center;gap:.65em;cursor:pointer;color:var(--body);width:max-content;padding:5px 0;font-weight:600}
+.blockSwitch input{appearance:none;position:relative;cursor:pointer;width:2.25em;height:1.27em;font-size:inherit;margin:0;border-radius:99px;background:#40515f}
+.blockSwitch input:after{content:"";position:absolute;left:.16em;top:.16em;width:.95em;height:.95em;border-radius:100%;background:var(--text);transition:transform .16s}
+.blockSwitch input:checked{background:var(--one)}
+.blockSwitch input:checked:after{transform:translateX(.97em);background:#251820}
+.blockSwitch:has(:checked){color:#ffac98}
+@media(min-width:901px) and (min-aspect-ratio:1/1){
+  .motor.monitor .channel svg{height:clamp(21px,3.15vh,39px)}
+  .motor.monitor :is(.actions,.limbs,#traces){margin-top:clamp(9px,1.6vh,25px)}
+  .motor.monitor #description{line-height:1.47}
+  .motor.monitor h1{font-size:min(3.14vw,6.1vh);margin-top:1.8vh}
+  .motor.overview h1{font-size:min(4.65vw,9vh)}
+}
+@media(max-width:1000px){
+  .mode{position:static;transform:none}
+  .mode .long{display:none}
+  .identity{gap:11px}
+}
+@media(max-width:760px){
+  .utility .long,.utility .divider{display:none}
+  header{padding:0 3vw}
+  .utility{gap:0}
+  .mode button{padding:0 1em}
+}
+@media(max-width:630px){
+  .mode{margin:0}
+  .mode button{padding:0 .82em}
+  .identity{gap:7px}
+  .modality select{padding:0 2.05em 0 .86em}
+  .modality svg{right:.65em}
+  .blockSwitch{min-height:41px}
+}
+@media(max-width:499px){
+  .brand span{display:none}
+  .brand svg{display:block;width:30px}
+  .utility button{min-width:31px}
+}
+@media(max-width:365px){
+  .brand{display:none}
+  .mode button{padding:0 .71em}
 }
