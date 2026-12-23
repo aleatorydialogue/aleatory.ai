@@ -4,7 +4,7 @@ const mappingCase=(()=>{
     sep:['MacDonald et al. · ISIN recommendations','Median nerve SEPs, subdural strips and the central sulcus. See Figure 15.','https://doi.org/10.1016/j.clinph.2018.10.008'],
     variants:['Romstöck et al. · Central sulcus localization','Phase reversal in 230 patients with tumors and atypical response patterns.','https://jnnp.bmj.com/content/72/2/221'],
     strip:['Saito et al. · Direct cortical monitoring','Six-contact strip, median nerve phase reversal and contralateral hand recordings.','https://pubmed.ncbi.nlm.nih.gov/30875689/'],
-    polarity:['Yamada et al. · Bipolar cortical stimulation','Comparison of both polarities across the precentral and postcentral gyri.','https://pubmed.ncbi.nlm.nih.gov/34454261/'],
+    polarity:['Simon · Bipolar cortical stimulation','Motor monitoring through two adjacent contacts on the motor strip. See section IV.','https://www.iomcworld.org/open-access/intraoperative-neurophysiologic-sensorimotor-mapping-a-review-2155-9562.S3-002.pdf#page=6'],
     apb:['Motoyama et al. · Hand muscle recordings','Polyphasic APB responses to direct cortical stimulation. See Table 1 and Figure 2.','https://doi.org/10.2176/nmc.51.15'],
     motor:['MacDonald et al. · ASNM position statement','Physiology and interpretation of intraoperative motor evoked potentials.','https://asnm.org/wp-content/uploads/2023/05/Intraoperative_Motor_Evoked_.pdf'],
     anatomy:['UTHealth Houston · Corticospinal pathway','Motor cortex, descending axons and spinal motor circuits.','https://nba.uth.tmc.edu/neuroanatomy/L6/Lab06p32_index.html'],
@@ -16,7 +16,7 @@ const mappingCase=(()=>{
   }
   const limits='The rough 1 mA per 1 mm relationship refers to the lowest current that evokes a reproducible response under particular conditions. At a fixed 10 mA, a reproducible response indicates a threshold of 10 mA or less. It cannot give an exact distance. Pulse duration, tissue properties, fluid and probe contact all matter. Absence of a response does not establish a safe margin.';
   const parallel='Direct cortical stimulation and dry-touch suction mapping run throughout the same resection interval. Each sweep starts at its own stimulus. The colored pulses separate the sources visually and do not prescribe a pulse schedule.';
-  const montage='In this bipolar setup, contact 3 is the anode (+) over left M1 and contact 4 is the cathode (−) over the postcentral gyrus. The arc shows the direction of conventional current through tissue. The descending light shows neural activity recruited near contact 3. The exact field and recruitment depend on anatomy and electrode placement.';
+  const montage='In this case, contact 3 is the anode (+) over left M1 and contact 2 is the cathode (−) just anterior to it. Both contacts lie on the precentral side of the central sulcus. The arc shows the direction of conventional current through tissue. The descending light shows neural activity recruited near contact 3. The exact field and recruitment depend on anatomy and electrode placement.';
   const suction='The exposed suction tip is the cathode (−) of a separate monopolar circuit with a distant return electrode outside the drawing. In this case it delivers five 10 mA pulses, each 500 µs wide. The interstimulus interval (ISI) is 4 ms from one pulse onset to the next.';
   const lessons=[
     ['Phase reversal','mapping','01  /  Right median SSEP','Phase reversal',
@@ -30,13 +30,13 @@ const mappingCase=(()=>{
       'The strip samples the hand region in this illustration. The phase reversal alone cannot identify a motor representation. Direct testing of the selected site supplies the functional evidence.',
       ['sep','variants','strip']],
     ['Hand CMAP','mapping','03  /  Direct cortical MEP','Hand response',
-      'The anode at 3 (+) targets M1. Contact 4 (−) is the return. Stimulation evokes a repeatable CMAP in the right abductor pollicis brevis (APB).',
+      'The anode at 3 (+) targets M1. Contact 2 (−) is the precentral return. Stimulation evokes a repeatable CMAP in the right abductor pollicis brevis (APB).',
       montage,
       'Activity descends the corticospinal tract (CST), crosses in the lower medulla and recruits spinal motor neurons. The median nerve carries impulses to the right thumb muscle. The resulting compound muscle action potential (CMAP) is the muscle response to direct cortical stimulation (DC-MEP). Compare the repeat sweep with the dashed baseline.',
       ['polarity','apb','strip','motor','anatomy']],
     ['Resection','mapping','04  /  Tumor resection','Two stimuli',
       'DC-MEP monitoring continues as the cathodal DryTouch tip maps the cavity wall at 10 mA. Hover over or tap the tip to see the pulse train.',
-      parallel+' Both recordings come from the right APB. The upper trace follows cortical stimulation through contacts 3 and 4. The lower trace tests whether the probe recruits motor fibers at its current position.',
+      parallel+' Both recordings come from the right APB. The upper trace follows cortical stimulation through contacts 3 (+) and 2 (−). The lower trace tests whether the probe recruits motor fibers at its current position.',
       suction,
       ['combined','suction','device','polarity','motor']],
     ['CST approach','mapping','05  /  Subcortical mapping','Approaching the CST',
@@ -111,7 +111,7 @@ const mappingCase=(()=>{
   function motorChart(probe){
     const response=muscle(probe,!probe)
     return '<div class="mapMotor '+(probe?'probe':'cortical')+'"><div class="mapHeading"><b>'+
-      (probe?'DryTouch · Cathodal · 10 mA':'DC-MEP · 3+ / 4−')+'</b><span '+(probe?'id="probeStatus" role="status"':'')+'>'+
+      (probe?'DryTouch · Cathodal · 10 mA':'DC-MEP · 3+ / 2−')+'</b><span '+(probe?'id="probeStatus" role="status"':'')+'>'+
       (probe?'No response':'CMAP present')+'</span></div><svg viewBox="0 0 400 50" preserveAspectRatio="none" aria-hidden="true">'+grid(50)+
       '<path class="mapNoise" d="'+wave(t=>.42*Math.sin(4*t)+.26*Math.cos(8*t)+.25*Math.sin(t),25)+'"/>'+
       (probe?'':'<path class="mapGhost" d="'+muscle()+'"/>')+
@@ -173,8 +173,8 @@ const mappingCase=(()=>{
         <radialGradient id="lesion"><stop stop-color="#9d7196"/><stop offset=".62" stop-color="#926f98"/><stop offset=".91" stop-color="#704a78"/><stop offset="1" stop-color="#b18dbe"/></radialGradient>
         <linearGradient id="housing" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#bfdcee" stop-opacity=".75"/><stop offset=".14" stop-color="#6190a9" stop-opacity=".64"/><stop offset=".72" stop-color="#324f64" stop-opacity=".84"/><stop offset="1" stop-color="#d6e5e4" stop-opacity=".8"/></linearGradient>
         <linearGradient id="steel"><stop stop-color="#1a2a39"/><stop offset=".16" stop-color="#5c7589"/><stop offset=".37" stop-color="#e6f8ff"/><stop offset=".55" stop-color="#98b4c9"/><stop offset=".86" stop-color="#526879"/><stop offset="1" stop-color="#1e3142"/></linearGradient>
-        <linearGradient id="arcColor"><stop stop-color="${teal}"/><stop offset=".52" stop-color="#f4ffff"/><stop offset="1" stop-color="${purple}"/></linearGradient>
-        <path id="currentArc" d="M460 144 C462 208 558 208 560 144" pathLength="100"/>
+        <linearGradient id="arcColor" x1="1" x2="0"><stop stop-color="${teal}"/><stop offset=".52" stop-color="#f4ffff"/><stop offset="1" stop-color="${purple}"/></linearGradient>
+        <path id="currentArc" d="M460 144 C458 208 362 208 360 144" pathLength="100"/>
         <radialGradient id="mapTurq"><stop stop-color="#affffa"/><stop offset="1" stop-color="#27ebdf" stop-opacity="0"/></radialGradient>
         <radialGradient id="mapGold"><stop stop-color="#ffffc2"/><stop offset=".4" stop-color="#ffb535" stop-opacity=".75"/><stop offset="1" stop-color="#f68121" stop-opacity="0"/></radialGradient>
         <radialGradient id="wall"><stop stop-color="#121627"/><stop offset=".82" stop-color="#3e253e"/><stop offset="1" stop-color="#795061"/></radialGradient>
@@ -210,18 +210,18 @@ const mappingCase=(()=>{
         ${i===1?'<path d="M460 49V82" stroke="#64f2e1" stroke-width="3"/><circle cx="460" cy="166" r="40" fill="url(#mapTurq)"/><path d="M443 182 Q460 203 479 182" stroke="#e1fffa" stroke-width="3" fill="none"/>':''}
         <path d="M509 57V144" stroke="#fff" stroke-width="2.3" stroke-dasharray="5 5"/>
         <path d="M500 65 L509 76 518 65" fill="none" stroke="white" stroke-width="3"/>
-      </g>`:`<g class="stripPolarity">
+      </g>`:`<g class="stripPolarity" text-anchor="middle">
         <g fill="${teal}">
-          <text class="mapLabel" text-anchor="end" x="431" y="45">M1 · Anode</text>
-          <path d="M460 54 V86" stroke="${teal}" stroke-width="3"/>
-          <circle cx="460" cy="37" r="19"/>
+          <text class="mapLabel" x="473" y="23">M1 · Anode</text>
+          <path d="M460 69 V86" stroke="${teal}" stroke-width="3"/>
+          <circle cx="460" cy="52" r="19"/>
         </g>
         <g fill="${purple}">
-          <text class="mapLabel" x="589" y="45">Cathode</text>
-          <path d="M560 54 V86" stroke="${purple}" stroke-width="3"/>
-          <circle cx="560" cy="37" r="19"/>
+          <text class="mapLabel" x="355" y="23">Cathode</text>
+          <path d="M360 69 V86" stroke="${purple}" stroke-width="3"/>
+          <circle cx="360" cy="52" r="19"/>
         </g>
-        <path d="M450 37h20 M460 27v20 M550 37h20" fill="none" stroke="#101626" stroke-width="5" stroke-linecap="round"/>
+        <path d="M450 52h20 M460 42v20 M350 52h20" fill="none" stroke="#101626" stroke-width="5" stroke-linecap="round"/>
       </g>`}
       <path d="M787 115 H815 C872 115 830 23 900 23" fill="none" stroke="#7c96ad" stroke-width="11"/>
       <path d="M787 113 H815 C872 113 830 21 900 21" fill="none" stroke="#d4e9fa" stroke-width="2"/>
@@ -232,8 +232,8 @@ const mappingCase=(()=>{
           <use href="#currentArc" stroke="#122131" stroke-width="10"/>
           <use href="#currentArc" stroke="url(#arcColor)" stroke-width="5"/>
           <use id="currentPulse" href="#currentArc" stroke="white" stroke-width="8" stroke-dasharray="17 110"/>
-          <path d="M505 183l12 9-12 9" stroke="#122131" stroke-width="9"/>
-          <path d="M505 183l12 9-12 9" stroke="white" stroke-width="4.5"/>
+          <path d="M415 183l-12 9 12 9" stroke="#122131" stroke-width="9"/>
+          <path d="M415 183l-12 9 12 9" stroke="white" stroke-width="4.5"/>
         </g>
         <path id="fromCortex" d="${cst}" fill="none"/><path id="fromTip" d="${lowerCST}" fill="none"/>
         <g id="cortexSpark"><circle r="42" fill="url(#mapTurq)"/><circle r="7" fill="white"/></g>
