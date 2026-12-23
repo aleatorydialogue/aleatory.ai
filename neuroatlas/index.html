@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070d14">
-  <title>NeuroAtlas · SSEP and TcMEP</title>
+  <title>NeuroAtlas · SSEP, TcMEP and BAER</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <script defer src="atlas.js"></script>
   <script defer src="plates.js?v=2"></script>
   <script defer src="motor.js?v=2"></script>
-  <script defer src="viewer.js?v=2"></script>
+  <script defer src="auditory.js?v=3"></script>
+  <script defer src="viewer.js?v=3"></script>
 </head>
 <body>
 <div id="app">
@@ -29,6 +30,7 @@
       <select id="modality" aria-label="Monitoring modality">
         <option value="ssep">SSEP</option>
         <option value="tcmep">TcMEP</option>
+        <option value="baer">BAER</option>
       </select>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </label>
@@ -59,6 +61,8 @@
       <div class="limbs" role="group" aria-label="Sensory input">
         <button data-limb="hand" aria-pressed="true"><span data-icon="hand"></span>Right hand</button>
         <button data-limb="foot" aria-pressed="false"><span data-icon="foot"></span><span id="lower-limb">Right foot</span></button>
+        <button data-ear="right" aria-pressed="true" hidden><span data-icon="ear"></span>Right ear</button>
+        <button data-ear="left" aria-pressed="false" hidden><span data-icon="ear"></span>Left ear</button>
       </div>
       <div id="traces" hidden></div>
       <div class="actions">

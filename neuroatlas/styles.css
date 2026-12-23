@@ -309,3 +309,42 @@ h3{font-size:16px;margin:22px 0 6px;color:var(--text)}
   .brand{display:none}
   .mode button{padding:0 .71em}
 }
+
+/* Auditory pathway and the selectable peaks of a single scalp response */
+.art-auditory{background-image:url("assets/auditory.png")}
+.art-auditoryStem{background-image:url("assets/auditoryStem.svg")}
+.plate.mirror .specimen,[data-ear=left] svg{transform:scaleX(-1)}
+.auditory{--one:#ffc072;--two:#68eae7;--three:#bd9aff}
+.auditory.monitor #category{text-transform:none}
+.auditory #legend{gap:clamp(9px,1.35vw,32px)}
+.auditory .chapter .thumb{overflow:hidden}
+.auditory .thumb i{position:absolute;display:block;width:14%;height:14%;border-radius:50%;box-shadow:0 0 5px #000a,0 0 8px #fff8;transform:translate(-50%,-50%)}
+.auditory .stemmap .specimen{filter:brightness(.73) saturate(.65) contrast(1.08)}
+.auditory #traces{max-width:35em;line-height:1.3;font-variant-numeric:tabular-nums}
+.auditory .chartnote{margin-bottom:6px;color:var(--body)}
+.baerTrace{position:relative;height:clamp(82px,13.1vh,165px);background:linear-gradient(90deg,#7acee222 1px,transparent 1px) 0 0 / 20% 100%,#06111c4d;box-shadow:inset -1px 0 #7acee222}
+.baerTrace svg,.peak,.peakMark,.peakMark:before,.peakMark i{position:absolute;top:0;left:0}
+.baerTrace svg{width:100%;height:100%;pointer-events:none}
+.peak{transform:translateX(-50%);height:100%;border-radius:7px;color:var(--tone);font-weight:800;letter-spacing:.03em}
+.peakMark{height:100%;padding-top:.15em;transform:translateX(-50%)}
+.peakMark:before{content:'';left:50%;top:1.47em;width:1px;height:calc(var(--y) - 1.47em);background:currentColor;opacity:.47}
+.peakMark i{left:50%;top:var(--y);transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;border:1.8px solid currentColor;background:#08131d}
+.peak:hover,.peak[aria-pressed=true]{background:color-mix(in srgb,var(--tone), transparent 86%)}
+.peak[aria-pressed=true] .peakMark i{background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--tone),transparent 66%),0 0 8px currentColor;width:9px;height:9px}
+.baerAxis{display:grid;grid-template-columns:10% 20% 20% 20% 20% 10%;margin-top:3px;text-align:center;font-size:.91em}
+.baerAxis span:first-child{text-align:left}
+.baerAxis span:last-child{text-align:right;white-space:nowrap}
+.baerIntervals{display:flex;justify-content:space-between;border-top:1px solid var(--edge);margin-top:.56em;padding-top:.58em}
+.baerIntervals b{color:#d4e4ed;margin-left:.22em}
+@media(min-width:901px) and (min-aspect-ratio:1/1){
+  .auditory.monitor :is(.actions,.limbs,#traces){margin-top:clamp(8px,1.7vh,25px)}
+  .auditory.monitor #description{line-height:1.46}
+  .auditory.monitor h1{font-size:min(3.4vw,6.2vh);margin-top:1.8vh}
+}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+  .auditory #traces{max-width:none}
+  .baerTrace{height:110px}
+}
+@media(max-width:380px){
+  .auditory #legend{font-size:9.5px;gap:6px}
+}

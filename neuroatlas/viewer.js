@@ -1,6 +1,7 @@
 'use strict';
 const $=sel=>document.querySelector(sel), $$=sel=>Array.from(document.querySelectorAll(sel));
 const iconPaths={
+  ear:'<path d="M5 9a7 7 0 1 1 12.8 3.9c-1.2 1.6-3.2 2.4-3.8 4.1l-.7 2a3.5 3.5 0 0 1-6.8-.9M8 9a4 4 0 1 1 7.3 2.2M8 9v1.5a2.5 2.5 0 1 1 0 5"/>',
   layers:'<path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/>',
   wave:'<path d="M1 12h5l3-9 5 18 3-9h6"/>',
   book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>',
@@ -22,7 +23,7 @@ $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const view=$('#viewer'),scene=$('#scene'),links=$('#connectors'),notes=$('#callouts'),rail=$('#chapters'),dialog=$('#reader');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-const state={motor:false,blocked:false,foot:false,monitor:false,index:0,list:[],labels:true,playing:false,elapsed:0,completed:false};
+const state={motor:false,auditory:false,leftEar:false,blocked:false,foot:false,monitor:false,index:0,list:[],labels:true,playing:false,elapsed:0,completed:false};
 let inks=sensoryInks,motorFx;
 let seed=11;
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
@@ -39,10 +40,11 @@ function dimensions(){
   const small=innerWidth<=630,stacked=matchMedia('(max-width:900px),(max-aspect-ratio:1/1)').matches;
   const top=stacked?41:0;
   let height=h-top;
-  const hero=plate.key==='overview'||plate.hero,width=Math.min(height*plate.scale,w*(hero?1:.76));
+  const [cx,cy,magnification]=plate.frame||[plate.N/2,plate.N/2,1];
+  const hero=plate.key==='overview'||plate.hero,width=Math.min(height*plate.scale,w*(hero?1:.76))*magnification;
   unit=width/plate.N;
-  baseX=(stacked?.50:.46)*w-width*.5;
-  baseY=top+(hero?height*.022:(height-width)*.50);
+  baseX=(stacked?.50:.46)*w-unit*cx;
+  baseY=top+(hero?height*.022:height*.5-unit*cy);
   if(plate.key==='foot')baseY+=width*.046;
   for(const m of markers){
     let left=m.side<0;
@@ -101,11 +103,13 @@ function labelLayer(){
 }
 function makePlate(p){
   const el=document.createElement('div'),id='i'+(++serial)+'_',N=p.N;
-  el.className='plate '+p.style;
+  el.className='plate '+p.style+(p.mirror?' mirror':'');
   el.style.width=el.style.height=N+'px';
   const g=o=>'url(#'+id+o+')';
   const dashes=inks.map((c,o)=>'<radialGradient id="'+id+o+'"><stop stop-color="'+c+'"/><stop offset=".38" stop-color="'+c+'" stop-opacity=".53"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>').join('');
   let svg='<svg class="signals" viewBox="0 0 '+N+' '+N+'"><defs>'+dashes+'</defs>';
+  if(p.orientation)svg+=p.orientation;
+  if(p.mirror)svg+='<g transform="translate('+N+' 0) scale(-1 1)">';
   if(['cord','crossing','thalamus','stem','entry','capsule','ventralStem','pyramids','ventral','lcst','dWave'].includes(p.key)){
     const axial=['cord','crossing','pyramids','ventral','lcst','dWave'].includes(p.key);
     const y=axial?N*(['pyramids','crossing'].includes(p.key)?.437:p.key==='ventral'?.365:.50):N*.128;
@@ -138,7 +142,7 @@ function makePlate(p){
     svg+='<g transform="translate('+x+' '+y+')" class="hot"><circle r="'+r*3.1+'" fill="'+g(o)+'"/><circle r="'+r+'" fill="'+inks[o]+'" opacity=".86"/><circle r="'+r*.5+'" fill="#fffce5"/></g>';
   }
   if(state.motor)svg+=motorExtra(p,g);
-  if(p.hotspots.length&&['hand','foot','receptor','lateral','medial','cord','m1Leg','m1Hand','lcst','dWave','apb','ta','stim'].includes(p.key)){
+  if(p.hotspots.length&&(p.ripple||['hand','foot','receptor','lateral','medial','cord','m1Leg','m1Hand','lcst','dWave','apb','ta','stim'].includes(p.key))){
     const [cx,cy,o]=p.hotspots[0];
     svg+='<g transform="translate('+cx+' '+cy+')" fill="none" stroke="'+inks[o]+'" stroke-width="1.25"><circle class="wave" r="10"/><circle class="wave" r="15"/></g>';
   }
@@ -156,6 +160,7 @@ function makePlate(p){
   p.paths.forEach(([o,d,r])=>{
     svg+='<g class="orb"><circle r="'+r*3.4+'" fill="'+g(o)+'"/><circle r="'+r*.91+'" fill="'+inks[o]+'"/><circle r="'+r*.5+'" fill="white"/></g>';
   });
+  if(p.mirror)svg+='</g>';
   svg+='</svg>';
   el.innerHTML=picture(p.key)+svg;
   return el;
@@ -163,6 +168,10 @@ function makePlate(p){
 function animateSignal(t){
   let phase=t%1;
   if(state.motor)animateMotor(phase);
+  if(plate.key==='cochlea'){
+    const displacement=15*Math.sin(phase*8*Math.PI)*Math.exp(-2.4*phase);
+    active.querySelector('.signals path').setAttribute('d','M219 437 Q307 '+(454+displacement)+' 397 408');
+  }
   for(const [i,wave] of waves.entries()){
     const progress=(t*(plate.key==='receptor'?2:1)+i*.5)%1;
     wave.setAttribute('r',7+progress*(plate.key==='cord'?15:41));
@@ -195,11 +204,15 @@ let waves=[];
 function setPlate(key,transition){
   const old=active,oldPlate=plate;
   const oldCam={...camera},oldUnit=unit,ox=baseX,oy=baseY;
-  plate=state.motor?motorPlate(key,state.foot,state.monitor,state.monitor&&state.blocked):plateData(key,state.foot,state.monitor);
+  plate=state.auditory?auditoryPlate(key,state.leftEar):state.motor?motorPlate(key,state.foot,state.monitor,state.monitor&&state.blocked):plateData(key,state.foot,state.monitor);
   active=makePlate(plate);
   scene.append(active);
   const paths=active.querySelectorAll('.route'),times=plate.times||(key==='overview'?[0,.51,.77,1]:key==='thalamus'?[0,.32,1]:key==='synapse'?[0,.49]:[0,1]);
-  orbs=Array.from(active.querySelectorAll('.orb'),(group,i)=>({group,path:paths[i],len:paths[i].getTotalLength(),from:times[i],to:times[i+1]}));
+  orbs=Array.from(active.querySelectorAll('.orb'),(group,i)=>{
+    // Some auditory projections ascend on both sides at once.
+    const [from,to]=plate.windows?.[i]||[times[i],times[i+1]];
+    return {group,path:paths[i],len:paths[i].getTotalLength(),from,to};
+  });
   plate.particles=!!active.querySelector('.particle');
   sparks=Array.from(active.querySelectorAll(plate.particles?'.particle':'.hot'));
   motorFx={release:active.querySelectorAll('.release'),conduction:active.querySelectorAll('.conduction ellipse'),contacts:active.querySelectorAll('.contactLight')};
@@ -211,8 +224,16 @@ function setPlate(key,transition){
   if(!old)return;
   old.getAnimations().forEach(a=>a.cancel());
   if(!transition||reduce.matches||oldPlate.key===key){old.remove();return}
-  const wasOverview=['overview','motorOverview'].includes(oldPlate.key);
-  const detail=key==='receptor'&&['hand','foot'].includes(oldPlate.key) || wasOverview&&!['hand','foot','motorOverview','overview','stim'].includes(key);
+  if(oldPlate.stemView&&plate.stemView){
+    const timing={duration:820,fill:'both',easing:'cubic-bezier(.24,.59,.24,1)'};
+    const from=old.style.transform,to=active.style.transform;
+    old.animate([{opacity:1,transform:from},{opacity:0,transform:to}],timing).onfinish=()=>old.remove();
+    active.animate([{opacity:0,transform:from},{opacity:1,transform:to}],{...timing,fill:'none'});
+    for(const el of [notes,links])el.animate([{opacity:0},{opacity:0,offset:.48},{opacity:1}],{...timing,fill:'none'});
+    return;
+  }
+  const wasOverview=['overview','motorOverview','soundOverview'].includes(oldPlate.key);
+  const detail=key==='receptor'&&['hand','foot'].includes(oldPlate.key) || key==='hairCells'&&oldPlate.key==='cochlea'||wasOverview&&!['hand','foot','motorOverview','overview','stim','soundOverview'].includes(key);
   const label=wasOverview?oldPlate.labels.find(a=>a[7]===state.index):null;
   const [fx,fy]=label || oldPlate.focus;
   const u=oldCam.z*oldUnit, px=oldCam.x+ox*oldCam.z+fx*u, py=oldCam.y+oy*oldCam.z+fy*u;
@@ -293,6 +314,11 @@ function buildTraces(){
   box.hidden=!state.monitor;
   if(!state.monitor){box.replaceChildren();return}
   const foot=state.foot;
+  if(state.auditory){
+    box.innerHTML=auditoryTrace();
+    $$('.peak').forEach(btn=>btn.onclick=()=>choose(+btn.dataset.peak));
+    return;
+  }
   if(state.motor){
     box.innerHTML=motorTraces(foot,state.blocked);
     $$('.channel').forEach(btn=>btn.onclick=()=>choose(+btn.dataset.peak));
@@ -320,6 +346,7 @@ function buildTraces(){
 }
 function buildRail(){
   rail.innerHTML=state.list.map(([name,key],i)=>'<button class="chapter" data-index="'+i+'" aria-label="'+(i?i+'. ':'')+name+'"><span class="thumb">'+picture(key)+'</span><span>'+name+'</span></button>').join('');
+  if(state.auditory)$$('.chapter .thumb').forEach((node,i)=>auditoryThumbnail(node,state.list[i][1],state.leftEar));
   $$('.chapter').forEach(btn=>btn.onclick=()=>choose(+btn.dataset.index));
 }
 function updatePlay(){
@@ -333,7 +360,7 @@ function updatePlay(){
 function show(i,transition=true){
   state.index=i;state.elapsed=0;state.completed=false;
   const [,key,cat,title,desc]=state.list[i];
-  $('#category').textContent=cat;
+  $('#category').textContent=state.auditory&&state.monitor?cat.toUpperCase().replace(/ MS$/,' ms'):cat;
   $('#title').innerHTML=title;
   $('#description').textContent=desc;
   if(transition&&!reduce.matches)$('.copy').animate([{opacity:.12,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:420});
@@ -355,27 +382,30 @@ function show(i,transition=true){
       [{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:1250,easing:'linear'}
     );
   });
+  if(state.auditory&&state.monitor)highlightPeak(i,reduce.matches);
   setPlate(key,transition);updatePlay();
   $('#app').classList.toggle('overview',i===0&&!state.monitor);
 }
 function setup(first=false){
-  const {motor,monitor,foot}=state;
-  const modality=motor?'TcMEP':'SSEP';
-  state.list=motor?motorLessons(foot,monitor,state.blocked):monitor?monitoring(foot):anatomy(foot);
-  inks=motor?motorInks:sensoryInks;
+  const {motor,auditory,monitor,foot,leftEar}=state;
+  const modality=auditory?'BAER':motor?'TcMEP':'SSEP';
+  state.list=auditory?auditoryLessons(leftEar,monitor):motor?motorLessons(foot,monitor,state.blocked):monitor?monitoring(foot):anatomy(foot);
+  inks=auditory?auditoryInks:motor?motorInks:sensoryInks;
   $('#app').classList.toggle('motor',motor);
+  $('#app').classList.toggle('auditory',auditory);
   $('#modality').value=modality.toLowerCase();
   $('#monitor-name').textContent=modality+' ';
   $('#lower-limb').textContent=motor?'Right leg':'Right foot';
-  $('.limbs').setAttribute('aria-label',motor?'Target muscle region':'Sensory input');
-  document.title=modality+' · '+(motor?'Corticospinal tract':'DCML pathway')+' · NeuroAtlas';
-  const legend=motor?['Corticospinal','Motor axon','Muscle']:['1st order','2nd order','3rd order'];
+  $('.limbs').setAttribute('aria-label',auditory?'Stimulated ear':motor?'Target muscle region':'Sensory input');
+  document.title=modality+' · '+(auditory?'Auditory pathway':motor?'Corticospinal tract':'DCML pathway')+' · NeuroAtlas';
+  const legend=auditory?['Periphery','Lower brainstem','Upper brainstem']:motor?['Corticospinal','Motor axon','Muscle']:['1st order','2nd order','3rd order'];
   $('#legend').innerHTML=legend.map(name=>'<span><i></i>'+name+'</span>').join('');
-  $('#legend').setAttribute('aria-label',motor?'Motor pathway':'Neuron order');
+  $('#legend').setAttribute('aria-label',auditory?'Auditory pathway':motor?'Motor pathway':'Neuron order');
   $('#app').classList.toggle('monitor',state.monitor);
   $('#legend').hidden=state.monitor;
   $$('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',state.monitor===(el.dataset.mode==='monitor')));
-  $$('[data-limb]').forEach(el=>el.setAttribute('aria-pressed',state.foot===(el.dataset.limb==='foot')));
+  $$('[data-limb]').forEach(el=>{el.hidden=auditory;el.setAttribute('aria-pressed',foot===(el.dataset.limb==='foot'))});
+  $$('[data-ear]').forEach(el=>{el.hidden=!auditory;el.setAttribute('aria-pressed',leftEar===(el.dataset.ear==='left'))});
   buildRail();buildTraces();show(state.index,!first);
 }
 function stop(){state.playing=false;updatePlay()}
@@ -389,18 +419,23 @@ function togglePlay(){
   state.playing=true;updatePlay();
 }
 function readRoute(){
-  const hash=location.hash.toLowerCase();
-  return {motor:hash==='#tcmep'||hash==='#tcmep-monitor',monitor:hash==='#ssep-monitor'||hash==='#tcmep-monitor'};
+  const route=/^#(ssep|tcmep|baer)(-monitor)?$/.exec(location.hash.toLowerCase());
+  return {motor:route?.[1]==='tcmep',auditory:route?.[1]==='baer',monitor:!!route?.[2]};
 }
-function changeMode(motor,monitor,write=true){
-  if(state.motor===motor&&state.monitor===monitor)return;
-  stop();Object.assign(state,{motor,monitor,index:0,blocked:false});
-  if(write)history.pushState(null,'','#'+(motor?'tcmep':'ssep')+(monitor?'-monitor':''));
+function changeMode({motor,auditory,monitor},write=true){
+  if(state.motor===motor&&state.auditory===auditory&&state.monitor===monitor)return;
+  stop();Object.assign(state,{motor,auditory,monitor,index:0,blocked:false});
+  if(write)history.pushState(null,'','#'+(auditory?'baer':motor?'tcmep':'ssep')+(monitor?'-monitor':''));
   setup();
 }
-window.addEventListener('hashchange',()=>{const r=readRoute();changeMode(r.motor,r.monitor,false)});
-$('#modality').onchange=e=>changeMode(e.target.value==='tcmep',state.monitor);
-$$('[data-mode]').forEach(btn=>btn.onclick=()=>changeMode(state.motor,btn.dataset.mode==='monitor'));
+window.addEventListener('hashchange',()=>changeMode(readRoute(),false));
+$('#modality').onchange=e=>changeMode({motor:e.target.value==='tcmep',auditory:e.target.value==='baer',monitor:state.monitor});
+$$('[data-mode]').forEach(btn=>btn.onclick=()=>changeMode({...state,monitor:btn.dataset.mode==='monitor'}));
+$$('[data-ear]').forEach(btn=>btn.onclick=()=>{
+  const left=btn.dataset.ear==='left';
+  if(left===state.leftEar)return;
+  stop();state.leftEar=left;setup();
+});
 $$('[data-limb]').forEach(btn=>btn.onclick=()=>{
   const foot=btn.dataset.limb==='foot';
   if(foot===state.foot)return;
@@ -409,9 +444,12 @@ $$('[data-limb]').forEach(btn=>btn.onclick=()=>{
 $('#prev').onclick=()=>choose(state.index-1);$('#next').onclick=()=>choose(state.index+1);
 $('#play').onclick=togglePlay;
 
+function currentReferences(){
+  return state.auditory?auditoryReferences:state.motor?motorReferences:references;
+}
 function citations(keys){
   return '<div class="references">'+keys.map(k=>{
-    const [name,about,url]=(state.motor?motorReferences:references)[k];
+    const [name,about,url]=currentReferences()[k];
     return '<a href="'+url+'" target="_blank" rel="noopener noreferrer" class="cite"><span>'+name+'<small>'+about+'</small></span>'+icon('link')+'</a>';
   }).join('')+'</div>';
 }
@@ -419,13 +457,13 @@ function openReader(sources){
   if(state.playing)stop();
   const [,key,cat,title,desc,a,b,refs]=state.list[state.index];
   const notes='<p class="fine">Educational model, not a clinical instrument. AI-assisted anatomical illustrations and original vector overlays simplify individual anatomy. Magnification is relative to the current illustration. Distances, crossings in projection and animation timing are schematic.</p>';
-  const intro=state.motor?'Follow a representative crossed projection from the left motor cortex to the right hand or shin. The spinal enlargement and nerve roots are a composite illustration. The anterior brainstem view reverses screen left and right. Labels indicate the patient’s sides.':'Follow a right-sided vibration signal through the classical three-neuron DCML pathway. For anatomical sections, compare the cord and medulla directly with the teaching atlases below.';
-  const traces=state.motor?'The upper three rows show a stimulus train and two simulated muscle sweeps on an 80 ms scale. The last row represents a separate epidural D-wave recording after a single pulse, with a 12 ms scale. The plots use arbitrary amplitude units. Full neuromuscular block affects only the repeat muscle sweep in this comparison. The curves are teaching examples and do not define normal values, stimulation settings or alarm criteria.':'All waveforms are synthetic, with negative deflections upward and independent vertical scaling. Peak names use nominal adult latencies. Each channel has its own potential generators and electrode references. The screen is not patient data or a source of alarm thresholds.';
-  $('#paper').innerHTML=sources?'<div class="eyebrow">NeuroAtlas · '+(state.motor?'TcMEP':'SSEP')+'</div><h2 id="reader-title">Sources &amp; model notes</h2><p>'+intro+'</p>'+notes+
+  const intro=state.auditory?auditoryIntro:state.motor?'Follow a representative crossed projection from the left motor cortex to the right hand or shin. The spinal enlargement and nerve roots are a composite illustration. The anterior brainstem view reverses screen left and right. Labels indicate the patient’s sides.':'Follow a right-sided vibration signal through the classical three-neuron DCML pathway. For anatomical sections, compare the cord and medulla directly with the teaching atlases below.';
+  const traces=state.auditory?auditoryNotes:state.motor?'The upper three rows show a stimulus train and two simulated muscle sweeps on an 80 ms scale. The last row represents a separate epidural D-wave recording after a single pulse, with a 12 ms scale. The plots use arbitrary amplitude units. Full neuromuscular block affects only the repeat muscle sweep in this comparison. The curves are teaching examples and do not define normal values, stimulation settings or alarm criteria.':'All waveforms are synthetic, with negative deflections upward and independent vertical scaling. Peak names use nominal adult latencies. Each channel has its own potential generators and electrode references. The screen is not patient data or a source of alarm thresholds.';
+  $('#paper').innerHTML=sources?'<div class="eyebrow">NeuroAtlas · '+(state.auditory?'BAER':state.motor?'TcMEP':'SSEP')+'</div><h2 id="reader-title">Sources &amp; model notes</h2><p>'+intro+'</p>'+notes+
     '<h3>Reading a recording</h3><p>'+traces+'</p>'+
-    '<h3>Controls</h3><p>Use the top dropdown to switch modalities. The left and right arrow keys step through the pathway. Space starts or pauses the tour. Scroll or pinch the illustration to zoom and drag to pan. Press 0 to recenter, L for labels, or F for full screen.</p>'+citations(Object.keys(state.motor?motorReferences:references)):
+    '<h3>Controls</h3><p>Use the top dropdown to switch modalities. The left and right arrow keys step through the pathway. Space starts or pauses the tour. Scroll or pinch the illustration to zoom and drag to pan. Press 0 to recenter, L for labels, or F for full screen.</p>'+citations(Object.keys(currentReferences())):
     '<div class="eyebrow">'+cat+'</div><h2 id="reader-title">'+title.replace('<br>','')+'</h2><p>'+desc+'</p><p>'+a+'</p><p>'+b+'</p>'+
-    (state.monitor?'<h3>How to read the traces</h3><p>'+(state.motor?traces:'These are separate channels with negative polarity up. The horizontal axis measures milliseconds after the stimulus. Each trace is scaled independently. PF stands for popliteal fossa. Select any trace to explore it.')+'</p>':'')+
+    (state.monitor?'<h3>How to read the traces</h3><p>'+(state.motor||state.auditory?traces:'These are separate channels with negative polarity up. The horizontal axis measures milliseconds after the stimulus. Each trace is scaled independently. PF stands for popliteal fossa. Select any trace to explore it.')+'</p>':'')+
     '<h3>References</h3>'+citations(refs)+notes;
   dialog.showModal();dialog.scrollTop=0;
 }
